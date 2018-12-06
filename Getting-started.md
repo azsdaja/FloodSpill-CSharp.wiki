@@ -9,11 +9,22 @@ Flood-fill is an algorithm which goes through two-dimensional space by joining m
 
 ![presentation](https://github.com/azsdaja/FloodSpill-CSharp/blob/master/flood_presentation.gif)
 
-Above you see a flood starting from bottom-left corner, marking visited positions with numbers and not spilling to the forbidden area in the middle.
+*Above you see a flood starting from bottom-left corner, marking visited positions with numbers and not spilling to the forbidden area in the middle.*
 
-Current implementation of FloodFill goes more or less like this:
+Here is rough pseudocode of current FloodSpill implementation:
 ```
-(to do)
+mark starting position with 0
+add starting position to queue
+while queue contains positions:
+   visited_position = take position from queue
+   perform user-defined processing on visited_position
+   if visited_position satisfies stop condition:
+      STOP
+   for each unmarked neighbour matching given bounds and conditions:
+      mark neighbour with a number bigger by 1 than visited_position's mark
+      perform user-defined processing on neighbour
+   if any neighbour satisfied stop condition:
+      STOP
 ```
 
 ## Learn by code examples ##
