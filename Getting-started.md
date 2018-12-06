@@ -5,7 +5,16 @@
 
 ## How flood-fill algorithm works #
 
+Flood-fill is an algorithm which goes through two-dimensional space by joining more and more of its fragments which are adjacent to fragments already visited. The fragments we join to flood must satisfy some conditions; they can be processed in any way.
+
+![presentation](https://github.com/azsdaja/FloodSpill-CSharp/blob/master/flood_presentation.gif)
+
+Above you see a flood starting from bottom-left corner, marking visited positions with numbers and not spilling to the forbidden area in the middle.
+
+Current implementation of FloodFill goes more or less like this:
+```
 (to do)
+```
 
 ## Learn by code examples ##
 
