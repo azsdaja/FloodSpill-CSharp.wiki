@@ -3,6 +3,8 @@
 * Run `Install-Package FloodSpill` command in **Package Manager Console**,
 * or find FloodSpill package in **Tools —> NuGet Package Manager —> Manage NuGet Packages for Solution...** window in Visual Studio.
 
+---
+
 ## How flood-fill algorithm works #
 
 Flood-fill is an algorithm which goes through two-dimensional space by joining more and more of its fragments which are adjacent to fragments already visited. The fragments we join to flood must satisfy some conditions; they can be processed in any way.
@@ -27,7 +29,9 @@ while queue contains positions:
       STOP
 ```
 
-## Learn by code examples ##
+---
+
+## Learn by examples ##
 
 * **Simple flood, no walls, FIFO (default) queue:**
 
