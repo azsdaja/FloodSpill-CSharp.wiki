@@ -1,17 +1,13 @@
-### Importing FloodSpill using NuGet Package Manager ###
+## Importing FloodSpill using NuGet Package Manager ##
 
 * Run `Install-Package FloodSpill` command in **Package Manager Console**,
 * or find FloodSpill package in **Tools —> NuGet Package Manager —> Manage NuGet Packages for Solution...** window in Visual Studio.
 
-### How flood-fill algorithm works
+## How flood-fill algorithm works #
 
 (to do)
 
-### Interpreting the results
-
-(to do)
-
-### Code examples ###
+## Code examples ##
 
 * **Simple flood, no walls, FIFO (default) queue:**
 
@@ -101,6 +97,50 @@ Console.WriteLine(representation);
 1012345678
 2123456789
 */
+```
+
+* **Simple flood, bounds**:
+``` csharp
+var markMatrix = new int[10, 5];
+var floodParameters = new FloodParameters(7, 7)
+{
+	BoundsRestriction = new FloodBounds(minX: 5, minY: 5, sizeX: 5, sizeY: 3)
+	// markMatrix will be accessed with offset, so that we don't get IndexOutOfRangeExceptions
+};
+
+new FloodSpiller().SpillFlood(floodParameters, markMatrix);
+
+string representation = MarkMatrixVisualiser.Visualise(markMatrix);
+Console.WriteLine(representation);
+
+/*results in:
+##########
+##########
+21012#####
+21112#####
+22222#####
+*/
+```
+
+* **Simple flood, negative bounds**:
+``` csharp
+var markMatrix = new int[10, 5];
+var floodParameters = new FloodParameters(-99, -99)
+{
+	BoundsRestriction = new FloodBounds(minX: -100, minY: -100, sizeX: 10, sizeY: 5)
+};
+
+new FloodSpiller().SpillFlood(floodParameters, markMatrix);
+
+string representation = MarkMatrixVisualiser.Visualise(markMatrix);
+Console.WriteLine(representation);
+
+/*results in:
+3333345678
+2222345678
+1112345678
+1012345678
+1112345678
 ```
 
 * **Simple flood, some vertical walls**:
@@ -194,7 +234,8 @@ Processing 0, 2 as a neighbour with 2 mark.
 Processing 1, 2 as a neighbour with 2 mark.
 Visiting 1, 0
 Processing 2, 0 as a neighbour with 2 mark.
-2, 0 causing stop!
+2, 0 causing stop!          <-- still the rest of (1, 0)'s 
+                                neighbours will be processed before actual stop
 Processing 2, 1 as a neighbour with 2 mark.
 2, 1 causing stop!
 
