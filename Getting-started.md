@@ -7,7 +7,7 @@
 
 (to do)
 
-## Code examples ##
+## Learn by code examples ##
 
 * **Simple flood, no walls, FIFO (default) queue:**
 
@@ -45,7 +45,6 @@ Console.WriteLine(representation);
 11123edd99
 1012fedcaa
 111gggdcbb
-
 */
 ```
 
@@ -74,9 +73,33 @@ Console.WriteLine(representation);
 1112355678
 1012666678
 1117777778
-
 */
 ```
+
+* **Scanline flood**:
+``` csharp
+var markMatrix = new int[8, 10];
+var floodParameters = new FloodParameters(4, 2);
+
+new FloodScanlineSpiller().SpillFlood(floodParameters, markMatrix);
+
+string representation = MarkMatrixVisualiser.Visualise(markMatrix);
+Console.WriteLine(representation);
+
+/* results in:
+54321234
+54321234
+54321234
+54321234
+54321234
+54321234
+54321234
+54320234
+54321234
+43211123
+*/
+```
+
 * **Simple flood, disallow diagonal neighbourhood**:
 ``` csharp
 var markMatrix = new int[10, 5];
@@ -196,6 +219,53 @@ Visiting 2, 1
 */
 ```
 
+* **Scanline flood, using callbacks for processing neighbours and visiting positions**:
+```
+var markMatrix = new int[3,5];
+Action<int, int, int> neighbourProcessor = 
+	(x, y, mark) => Console.WriteLine($"Processing {x}, {y} as a neighbour with {mark} mark.");
+Action<int, int> positionVisitor = 
+	(x, y) => Console.WriteLine($"Visiting {x}, {y}");
+var floodParameters = new FloodParameters(1, 1)
+{
+	NeighbourProcessor = neighbourProcessor,
+	SpreadingPositionVisitor = positionVisitor 
+        // due to scanline nature, not all positions will be VISITED
+};
+
+new FloodScanlineSpiller().SpillFlood(floodParameters, markMatrix);
+
+string representation = MarkMatrixVisualiser.Visualise(markMatrix);
+Console.WriteLine(representation);
+
+
+/* results in:
+Visiting 1, 1
+Processing 1, 0 as a neighbour with 1 mark.
+Processing 0, 0 as a neighbour with 1 mark.
+Processing 2, 0 as a neighbour with 1 mark.
+Processing 1, 2 as a neighbour with 1 mark.
+Processing 1, 3 as a neighbour with 1 mark.
+Processing 1, 4 as a neighbour with 1 mark.
+Visiting 0, 0
+Processing 0, 1 as a neighbour with 2 mark.
+Processing 0, 2 as a neighbour with 2 mark.
+Processing 0, 3 as a neighbour with 2 mark.
+Processing 0, 4 as a neighbour with 2 mark.
+Visiting 2, 0
+Processing 2, 1 as a neighbour with 2 mark.
+Processing 2, 2 as a neighbour with 2 mark.
+Processing 2, 3 as a neighbour with 2 mark.
+Processing 2, 4 as a neighbour with 2 mark.
+Mark matrix of size 3, 5.
+212
+212
+212
+202
+111
+*/
+```
+
 * **Simple flood, neighbour stop condition**:
 ``` csharp
 var markMatrix = new int[10, 5];
@@ -303,4 +373,3 @@ Visiting 2, 0
 012#######
 */
 ```
-
