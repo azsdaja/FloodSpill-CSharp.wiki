@@ -33,7 +33,7 @@ while queue contains positions:
 
 ## Learn by examples ##
 
-* **Simple flood, no walls, FIFO (default) queue:**
+* **No walls, FIFO (default) queue:**
 
 ``` csharp
 var markMatrix = new int[10, 5];
@@ -53,7 +53,7 @@ Console.WriteLine(representation);
 */
 ```
 
-* **Simple flood, no walls, LIFO queue**:
+* **No walls, LIFO queue**:
 ``` csharp
 var markMatrix = new int[10, 5];
 var floodParameters = new FloodParameters(new LifoPositionQueue(), 1, 1);
@@ -72,7 +72,7 @@ Console.WriteLine(representation);
 */
 ```
 
-* **Simple flood, no walls, priority queue**:
+* **No walls, priority queue**:
 ``` csharp
 var markMatrix = new int[10, 10];
 Position center = new Position(5, 5);
@@ -100,7 +100,7 @@ Console.WriteLine(representation);
 */
 ```
 
-* **Scanline flood**:
+* **Scanline flood, no walls, FIFO (default) queue**:
 ``` csharp
 var markMatrix = new int[8, 10];
 var floodParameters = new FloodParameters(4, 2);
@@ -124,7 +124,7 @@ Console.WriteLine(representation);
 */
 ```
 
-* **Simple flood, disallow diagonal neighbourhood**:
+* **Disallow diagonal neighbourhood**:
 ``` csharp
 var markMatrix = new int[10, 5];
 var floodParameters = new FloodParameters(1, 1)
@@ -146,7 +146,7 @@ Console.WriteLine(representation);
 */
 ```
 
-* **Simple flood, bounds**:
+* **Bounds**:
 ``` csharp
 var markMatrix = new int[10, 5];
 var floodParameters = new FloodParameters(7, 7)
@@ -169,7 +169,7 @@ Console.WriteLine(representation);
 */
 ```
 
-* **Simple flood, negative bounds**:
+* **Negative bounds**:
 ``` csharp
 var markMatrix = new int[10, 5];
 var floodParameters = new FloodParameters(-99, -99)
@@ -190,7 +190,7 @@ Console.WriteLine(representation);
 1112345678
 ```
 
-* **Simple flood, some vertical walls**:
+* **Some walls**:
 ``` csharp
 var markMatrix = new int[10, 5];
 Predicate<int, int> positionQualifier = (x, y) => x%2==0 || y == 0;
@@ -213,7 +213,7 @@ Console.WriteLine(representation);
 */
 ```
 
-* **Simple flood, using callbacks for processing neighbours and visiting positions**:
+* **Using callbacks for processing neighbours and visiting positions**:
 ``` csharp
 var markMatrix = new int[3,2];
 Action<int, int, int> neighbourProcessor = 
@@ -244,7 +244,7 @@ Visiting 2, 1
 ```
 
 * **Scanline flood, using callbacks for processing neighbours and visiting positions**:
-```
+``` csharp
 var markMatrix = new int[3,5];
 Action<int, int, int> neighbourProcessor = 
 	(x, y, mark) => Console.WriteLine($"Processing {x}, {y} as a neighbour with {mark} mark.");
@@ -290,7 +290,7 @@ Mark matrix of size 3, 5.
 */
 ```
 
-* **Simple flood, neighbour stop condition**:
+* **Neighbour stop condition**:
 ``` csharp
 var markMatrix = new int[10, 5];
 Action<int, int, int> neighbourProcessor =
@@ -341,7 +341,7 @@ Processing 2, 1 as a neighbour with 2 mark.
 */
 ```
 
-* **Simple flood, spreading position stop condition**:
+* **Spreading position stop condition**:
 ``` csharp
 var markMatrix = new int[10, 5];
 Action<int, int, int> neighbourProcessor =
