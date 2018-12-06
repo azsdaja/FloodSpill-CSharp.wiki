@@ -3,13 +3,17 @@
 * Run `Install-Package FloodSpill` command in **Package Manager Console**,
 * or find FloodSpill package in **Tools —> NuGet Package Manager —> Manage NuGet Packages for Solution...** window in Visual Studio.
 
+### How flood-fill algorithm works
+
+(to do)
+
 ### Interpreting the results
 
 (to do)
 
 ### Code examples ###
 
-* Simple flood, no walls:
+* **Simple flood, no walls, FIFO (default) queue:**
 
 ``` csharp
 var markMatrix = new int[10, 5];
@@ -29,7 +33,77 @@ Console.WriteLine(representation);
 */
 ```
 
-* Simple flood, some vertical walls:
+* **Simple flood, no walls, LIFO queue**:
+``` csharp
+var markMatrix = new int[10, 5];
+var floodParameters = new FloodParameters(new LifoPositionQueue(), 1, 1);
+
+new FloodSpiller().SpillFlood(floodParameters, markMatrix);
+
+string representation = MarkMatrixVisualiser.Visualise(markMatrix);
+Console.WriteLine(representation);
+
+/* results in:
+5433345678
+5222345678
+11123edd99
+1012fedcaa
+111gggdcbb
+
+*/
+```
+
+* **Simple flood, no walls, priority queue**:
+``` csharp
+var markMatrix = new int[10, 10];
+Position center = new Position(5, 5);
+Func<Position, Position, int> distanceToCenterComparer = // favours positions closer to center
+	(first, second) => Position.Distance(center, first).CompareTo(Position.Distance(center, second));
+var priorityQueue = new PriorityPositionQueue(distanceToCenterComparer);
+var floodParameters = new FloodParameters(priorityQueue, 1, 1);
+
+new FloodSpiller().SpillFlood(floodParameters, markMatrix);
+
+string representation = MarkMatrixVisualiser.Visualise(markMatrix);
+Console.WriteLine(representation);
+
+/* results in:
+8888888888
+7777777778
+7666666678
+7655555678
+7654445678
+7633345678
+7222345678
+1112355678
+1012666678
+1117777778
+
+*/
+```
+* **Simple flood, disallow diagonal neighbourhood**:
+``` csharp
+var markMatrix = new int[10, 5];
+var floodParameters = new FloodParameters(1, 1)
+{
+	NeighbourhoodType = NeighbourhoodType.Four
+};
+
+new FloodSpiller().SpillFlood(floodParameters, markMatrix);
+
+string representation = MarkMatrixVisualiser.Visualise(markMatrix);
+Console.WriteLine(representation);
+
+/* results in:
+43456789ab
+323456789a
+2123456789
+1012345678
+2123456789
+*/
+```
+
+* **Simple flood, some vertical walls**:
 ``` csharp
 var markMatrix = new int[10, 5];
 Predicate<int, int> positionQualifier = (x, y) => x%2==0 || y == 0;
@@ -52,30 +126,7 @@ Console.WriteLine(representation);
 */
 ```
 
-* Simple flood, stop condition:
-``` csharp
-var markMatrix = new int[10, 5];
-Predicate<int, int> neighbourStopCondition = (x, y) => x > 1;
-var floodParameters = new FloodParameters(0, 0)
-{
-	NeighbourStopCondition = neighbourStopCondition
-};
-
-new FloodSpiller().SpillFlood(floodParameters, markMatrix);
-
-string representation = MarkMatrixVisualiser.Visualise(markMatrix);
-Console.WriteLine(representation);
-
-/* results in:
-##########
-##########
-22########
-112#######
-012#######
-*/
-```
-
-* Simple flood, using callbacks for processing neighbours and visiting positions:
+* **Simple flood, using callbacks for processing neighbours and visiting positions**:
 ``` csharp
 var markMatrix = new int[3,2];
 Action<int, int, int> neighbourProcessor = 
@@ -103,3 +154,112 @@ Visiting 1, 1
 Visiting 2, 0
 Visiting 2, 1
 */
+```
+
+* **Simple flood, neighbour stop condition**:
+``` csharp
+var markMatrix = new int[10, 5];
+Action<int, int, int> neighbourProcessor =
+	(x, y, mark) => Console.WriteLine($"Processing {x}, {y} as a neighbour with {mark} mark.");
+Action<int, int> positionVisitor =
+	(x, y) => Console.WriteLine($"Visiting {x}, {y}");
+Predicate<int, int> neighbourStopCondition = (x, y) =>
+{
+	if (x > 1)
+	{
+		Console.WriteLine($"{x}, {y} causing stop!");
+		return true;
+	}
+	return false;
+};
+var floodParameters = new FloodParameters(0, 0)
+{
+	NeighbourProcessor = neighbourProcessor,
+	SpreadingPositionVisitor = positionVisitor,
+	NeighbourStopCondition = neighbourStopCondition
+};
+
+new FloodSpiller().SpillFlood(floodParameters, markMatrix);
+
+string representation = MarkMatrixVisualiser.Visualise(markMatrix);
+Console.WriteLine(representation);
+
+/* results in:
+Visiting 0, 0
+Processing 0, 1 as a neighbour with 1 mark.
+Processing 1, 0 as a neighbour with 1 mark.
+Processing 1, 1 as a neighbour with 1 mark.
+Visiting 0, 1
+Processing 0, 2 as a neighbour with 2 mark.
+Processing 1, 2 as a neighbour with 2 mark.
+Visiting 1, 0
+Processing 2, 0 as a neighbour with 2 mark.
+2, 0 causing stop!
+Processing 2, 1 as a neighbour with 2 mark.
+2, 1 causing stop!
+
+##########
+##########
+22########
+112#######
+012#######
+*/
+```
+
+* **Simple flood, spreading position stop condition**:
+``` csharp
+var markMatrix = new int[10, 5];
+Action<int, int, int> neighbourProcessor =
+	(x, y, mark) => Console.WriteLine($"Processing {x}, {y} as a neighbour with {mark} mark.");
+Action<int, int> positionVisitor =
+	(x, y) => Console.WriteLine($"Visiting {x}, {y}");
+Predicate<int, int> spreadingPositionStopCondition = (x, y) =>
+{
+	if (x > 1)
+	{
+		Console.WriteLine($"{x}, {y} causing stop!");
+		return true;
+	}
+	return false;
+};
+var floodParameters = new FloodParameters(0, 0)
+{
+	NeighbourProcessor = neighbourProcessor,
+	SpreadingPositionVisitor = positionVisitor,
+	SpreadingPositionStopCondition = spreadingPositionStopCondition
+};
+
+new FloodSpiller().SpillFlood(floodParameters, markMatrix);
+
+string representation = MarkMatrixVisualiser.Visualise(markMatrix);
+Console.WriteLine(representation);
+
+/* results in:
+Visiting 0, 0
+Processing 0, 1 as a neighbour with 1 mark.
+Processing 1, 0 as a neighbour with 1 mark.
+Processing 1, 1 as a neighbour with 1 mark.
+Visiting 0, 1
+Processing 0, 2 as a neighbour with 2 mark.
+Processing 1, 2 as a neighbour with 2 mark.
+Visiting 1, 0
+Processing 2, 0 as a neighbour with 2 mark.
+Processing 2, 1 as a neighbour with 2 mark.
+Visiting 1, 1
+Processing 2, 2 as a neighbour with 2 mark.
+Visiting 0, 2
+Processing 0, 3 as a neighbour with 3 mark.
+Processing 1, 3 as a neighbour with 3 mark.
+Visiting 1, 2
+Processing 2, 3 as a neighbour with 3 mark.
+Visiting 2, 0
+2, 0 causing stop!
+
+##########
+333#######
+222#######
+112#######
+012#######
+*/
+```
+
