@@ -15,6 +15,7 @@ Flood-fill is an algorithm which goes through two-dimensional space by joining m
 
 Here is rough pseudocode of current FloodSpill implementation:
 ```
+set mark values of all positions to int.MaxValue (indicating they are unmarked)
 mark starting position with 0
 add starting position to queue
 while queue contains positions:
@@ -25,6 +26,7 @@ while queue contains positions:
    for each unmarked neighbour matching given bounds and conditions:
       mark neighbour with a number bigger by 1 than visited_position's mark
       perform user-defined processing on neighbour
+      add neigbhour to queue
    if any neighbour satisfied stop condition:
       STOP
 ```
