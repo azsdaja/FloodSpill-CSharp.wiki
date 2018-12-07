@@ -37,7 +37,7 @@ while queue contains positions:
 
 ## Learn by examples ##
 
-You can find the examples and play around with them in Examples.cs file in FloodSpill.Tests project.
+You can find the examples and play around with them in *Examples.cs* file in FloodSpill.Tests project.
 
 * **No walls, FIFO (default) queue:**
 
