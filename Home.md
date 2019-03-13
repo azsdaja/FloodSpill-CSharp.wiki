@@ -16,7 +16,7 @@ Flood-fill is an algorithm which goes through two-dimensional space by joining m
 *Above you see a flood starting from bottom-left corner, marking visited positions with numbers and not spilling to the forbidden area in the middle.*
 
 Here is rough pseudocode of current FloodSpill implementation:
-```
+``` python
 set mark values of all positions to int.MaxValue (indicating they are unmarked)
 mark starting position with 0
 add starting position to queue
